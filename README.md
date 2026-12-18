@@ -21,16 +21,16 @@ For this course we added a **live Exchange Rates feature**. It covers the course
 - go_router data passing.
 
 <p align="center">
-  <img src="screenshots/01_rates.png" width="230">
-  <img src="screenshots/02_detail_form.png" width="230">
-  <img src="screenshots/03_validation.png" width="230">
+  <img src="screenshots/01_rates.jpg" width="230">
+  <img src="screenshots/02_detail_form.jpg" width="230">
+  <img src="screenshots/03_validation.jpg" width="230">
 </p>
 <p align="center">
-  <img src="screenshots/04_error_retry.png" width="230">
-  <img src="screenshots/05_empty.png" width="230">
-  <img src="screenshots/06_dashboard.png" width="230">
+  <img src="screenshots/04_error_retry.jpg" width="230">
+  <img src="screenshots/05_empty.jpg" width="230">
+  <img src="screenshots/06_dashboard.jpg" width="230">
 </p>
-<p align="center"><img src="screenshots/07_desktop_responsive.png" width="700"></p>
+<p align="center"><img src="screenshots/07_desktop_responsive.jpg" width="700"></p>
 
 ## Download
 

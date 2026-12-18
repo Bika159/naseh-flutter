@@ -115,26 +115,32 @@ class _BaseCurrencyBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 56,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         children: [
           Center(child: Text('${context.t('rates_base')}  ', style: const TextStyle(color: kSubtextColor))),
           for (final code in kBaseCurrencies)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: ChoiceChip(
-                label: Text(code),
-                selected: code == selected,
-                onSelected: (_) => onSelected(code),
-                selectedColor: kPrimaryColor,
-                backgroundColor: kSurfaceColor,
-                labelStyle: TextStyle(
-                  color: code == selected ? Colors.black : kTextColor,
-                  fontWeight: FontWeight.w600,
+              child: Material(
+                color: code == selected ? kPrimaryColor : kSurfaceColor,
+                shape: StadiumBorder(side: BorderSide(color: code == selected ? kPrimaryColor : Colors.white24)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => onSelected(code),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Center(
+                      child: Text(code,
+                          style: TextStyle(
+                            color: code == selected ? Colors.black : kTextColor,
+                            fontWeight: FontWeight.w600,
+                          )),
+                    ),
+                  ),
                 ),
-                showCheckmark: false,
               ),
             ),
         ],
