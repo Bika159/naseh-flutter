@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 
 import '../firebase_options.dart';
 import '../models/models.dart';
@@ -22,6 +23,9 @@ import '../screens/money_i_owe_screen.dart';
 import '../screens/owed_to_me_screen.dart';
 import '../screens/tasks_screen.dart';
 import '../theme.dart';
+import '../models/exchange_rates.dart';
+import '../screens/rates_screen.dart';
+import '../screens/rate_detail_screen.dart';
 
 const _breakfast = 35.0;
 
@@ -112,6 +116,7 @@ const _routes = {
   'tasks': '/tasks',
   'chat': '/ai-advisor',
   'billing': '/billing',
+  'rates': '/rates',
 };
 
 Future<void> main() async {
@@ -138,7 +143,9 @@ Future<void> main() async {
   if ((q['lang'] ?? 'ar') == 'ar' && lang.locale != 'ar') lang.toggleLanguage();
 
   GoRoute route(String path, Widget child) => GoRoute(path: path, builder: (_, __) => child);
+  final rootKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: rootKey,
     initialLocation: _routes[q['page']] ?? '/dashboard',
     routes: [
       StatefulShellRoute.indexedStack(
@@ -154,12 +161,28 @@ Future<void> main() async {
           StatefulShellBranch(routes: [route('/ai-advisor', const AIAdvisorScreen())]),
           StatefulShellBranch(routes: [route('/billing', const HistoryScreen())]),
           StatefulShellBranch(routes: [route('/admin', const SizedBox())]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/rates',
+              builder: (_, __) => const RatesScreen(),
+              routes: [
+                GoRoute(
+                  path: ':code',
+                  parentNavigatorKey: rootKey,
+                  builder: (_, state) => RateDetailScreen(
+                    code: state.pathParameters['code']!.toUpperCase(),
+                    args: state.extra is RateDetailArgs ? state.extra as RateDetailArgs : null,
+                  ),
+                ),
+              ],
+            ),
+          ]),
         ],
       ),
     ],
   );
 
-  runApp(MultiProvider(
+  runApp(ProviderScope(child: MultiProvider(
     providers: [
       ChangeNotifierProvider<BudgetProvider>.value(value: budget),
       ChangeNotifierProvider.value(value: lang),
@@ -178,7 +201,7 @@ Future<void> main() async {
         builder: (c, child) => Directionality(textDirection: isAr ? TextDirection.rtl : TextDirection.ltr, child: child!),
       );
     }),
-  ));
+  )));
 }
 
 

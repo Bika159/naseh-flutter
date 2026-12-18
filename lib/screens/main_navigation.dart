@@ -40,7 +40,8 @@ class _NavMeta {
 class _MainNavigationShellState extends State<MainNavigationShell> {
   static const _prefsKey = 'nav_order';
   static const _adminIndex = 9;
-  static const _moreMenuIndices = {2, 3, 5, 8, _adminIndex};
+  static const _ratesIndex = 10;
+  static const _moreMenuIndices = {2, 3, 5, 8, _ratesIndex, _adminIndex};
   static const _navMeta = <int, _NavMeta>{
     0: _NavMeta('Dashboard', Icons.dashboard_rounded),
     1: _NavMeta('Spending', Icons.receipt_long_rounded),
@@ -52,6 +53,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     7: _NavMeta('AI Advisor', Icons.psychology_rounded),
     8: _NavMeta('Billing', Icons.settings_rounded),
     _adminIndex: _NavMeta('Admin', Icons.admin_panel_settings_rounded),
+    _ratesIndex: _NavMeta('rates_title', Icons.currency_exchange_rounded),
   };
 
   List<int> _order = _navMeta.keys.toList();

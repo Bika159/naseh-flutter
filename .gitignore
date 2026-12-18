@@ -49,3 +49,4 @@ secrets.json
 *.log
 build_*.txt
 analysis_output.txt
+/android/build/

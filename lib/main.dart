@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:go_router/go_router.dart';
 import 'firebase_options.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,6 +21,9 @@ import 'screens/ai_advisor_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/admin_screen.dart';
 import 'screens/tasks_screen.dart';
+import 'screens/rates_screen.dart';
+import 'screens/rate_detail_screen.dart';
+import 'models/exchange_rates.dart';
 
 import 'package:universal_html/html.dart' as html;
 
@@ -70,12 +74,15 @@ void main() async {
   };
 
   runApp(
-    MultiProvider(
+    // Riverpod (new exchange-rates feature) sits alongside the original provider/ChangeNotifier state.
+    ProviderScope(
+      child: MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: _budgetProviderForRouter),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
       ],
       child: const BudgetAIApp(),
+      ),
     ),
   );
   // Remove the HTML loading screen from web/index.html once Flutter has drawn its first frame.
@@ -236,6 +243,25 @@ final GoRouter _router = GoRouter(
             GoRoute(
               path: '/admin',
               builder: (context, state) => const AdminScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/rates',
+              builder: (context, state) => const RatesScreen(),
+              routes: [
+                // Data passing: the code travels in the path, the full rate in `extra`.
+                GoRoute(
+                  path: ':code',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (context, state) => RateDetailScreen(
+                    code: state.pathParameters['code']!.toUpperCase(),
+                    args: state.extra is RateDetailArgs ? state.extra as RateDetailArgs : null,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
