@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "budget-ai-bfdaa"
+  },
+  "targets": {
+    "budget-ai-bfdaa": {
+      "hosting": {
+        "app": [
+          "budget-ai-bfdaa"
+        ],
+        "docs": [
+          "budget-ai-docs-bfdaa"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

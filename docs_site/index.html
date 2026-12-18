@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget AI — System Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Font Awesome 6.5.1 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — BUDGET AI BRAND
+   ============================================================ */
+:root {
+  --primary: #46EC13;
+  --primary-dim: rgba(70,236,19,0.15);
+  --primary-glow: rgba(70,236,19,0.4);
+  --bg: #142210;
+  --surface: #1C2E17;
+  --surface2: #243B1E;
+  --text: #E0E0E0;
+  --subtext: #A3B99D;
+  --border: rgba(70,236,19,0.2);
+  --radius-lg: 24px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --font-en: 'Manrope', sans-serif;
+  --font-ar: 'Cairo', sans-serif;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-en);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(70,236,19,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70,236,19,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-logo {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; font-weight: 800; color: var(--primary);
+  animation: loaderPulse 1.2s ease-in-out infinite;
+  box-shadow: 0 0 30px var(--primary-glow), inset 0 0 20px rgba(70,236,19,0.1);
+}
+@keyframes loaderPulse {
+  0%,100% { transform: scale(1); box-shadow: 0 0 30px var(--primary-glow); }
+  50% { transform: scale(1.1); box-shadow: 0 0 60px var(--primary-glow), 0 0 100px rgba(70,236,19,0.2); }
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(20,34,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 800; font-size: 1.1rem; color: var(--primary);
+}
+.nav-badge {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 800;
+  box-shadow: 0 0 12px var(--primary-glow);
+}
+.nav-links { display: flex; gap: 6px; }
+.nav-links a {
+  padding: 6px 14px; border-radius: var(--radius-sm);
+  font-size: 0.8rem; font-weight: 500;
+  color: var(--subtext); text-decoration: none;
+  transition: var(--transition);
+}
+.nav-links a:hover { color: var(--primary); background: var(--primary-dim); }
+@media(max-width:768px){ .nav-links { display: none; } }
+
+/* ============================================================
+   SECTION BASE
+   ============================================================ */
+section { position: relative; z-index: 1; }
+.section-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+.section-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 100px;
+  background: var(--primary-dim); border: 1px solid var(--border);
+  font-size: 0.75rem; font-weight: 600; color: var(--primary);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-tag::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--primary); animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800; line-height: 1.2;
+  margin-bottom: 12px;
+}
+.section-subtitle {
+  color: var(--subtext); font-size: 1rem; line-height: 1.7;
+  max-width: 600px;
+}
+.divider {
+  width: 48px; height: 3px;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  border-radius: 2px; margin: 20px 0;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  padding-top: 80px;
+}
+/* Particles canvas */
+#particles-canvas {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+/* Glow orb */
+.hero-orb {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(70,236,19,0.08) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  animation: orbPulse 4s ease-in-out infinite;
+}
+@keyframes orbPulse {
+  0%,100%{ transform: translate(-50%,-50%) scale(1); opacity:0.7; }
+  50%{ transform: translate(-50%,-50%) scale(1.15); opacity:1; }
+}
+.hero-content {
+  text-align: center; position: relative; z-index: 2;
+  padding: 0 24px;
+}
+.hero-logo {
+  width: 90px; height: 90px; border-radius: 50%;
+  border: 2px solid var(--primary);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; font-weight: 800; color: var(--primary);
+  margin-bottom: 32px;
+  box-shadow: 0 0 40px var(--primary-glow), inset 0 0 20px rgba(70,236,19,0.1);
+  animation: heroLogoPulse 3s ease-in-out infinite;
+  opacity: 0; animation: heroFadeIn 0.8s 0.3s forwards, heroLogoPulse 3s 1s ease-in-out infinite;
+}
+@keyframes heroFadeIn {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+@keyframes heroLogoPulse {
+  0%,100%{ box-shadow: 0 0 40px var(--primary-glow), inset 0 0 20px rgba(70,236,19,0.1); }
+  50%{ box-shadow: 0 0 70px var(--primary-glow), 0 0 120px rgba(70,236,19,0.15), inset 0 0 30px rgba(70,236,19,0.15); }
+}
+.hero-title {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 800; line-height: 1;
+  color: var(--text);
+  text-shadow: 0 0 80px rgba(70,236,19,0.3);
+  opacity: 0; animation: heroFadeIn 0.8s 0.5s forwards;
+  margin-bottom: 8px;
+}
+.hero-title span { color: var(--primary); }
+.hero-sub {
+  font-size: clamp(0.9rem, 2vw, 1.15rem);
+  color: var(--subtext); max-width: 560px; margin: 0 auto 32px;
+  line-height: 1.7;
+  opacity: 0; animation: heroFadeIn 0.8s 0.7s forwards;
+}
+.hero-meta {
+  display: inline-flex; flex-wrap: wrap; gap: 12px;
+  justify-content: center;
+  opacity: 0; animation: heroFadeIn 0.8s 0.9s forwards;
+  margin-bottom: 48px;
+}
+.hero-meta-item {
+  padding: 8px 20px; border-radius: 100px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 0.85rem; color: var(--subtext);
+  font-family: var(--font-ar);
+}
+.hero-meta-item span { color: var(--primary); font-weight: 600; }
+.hero-scroll {
+  opacity: 0; animation: heroFadeIn 0.8s 1.1s forwards;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--subtext); font-size: 0.8rem;
+}
+.scroll-arrow {
+  width: 28px; height: 28px;
+  border-right: 2px solid var(--primary);
+  border-bottom: 2px solid var(--primary);
+  transform: rotate(45deg);
+  animation: bounce 1.5s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%,100%{ transform: rotate(45deg) translateY(0); }
+  50%{ transform: rotate(45deg) translateY(6px); }
+}
+
+/* ============================================================
+   OVERVIEW / STATS SECTION
+   ============================================================ */
+#overview { background: transparent; }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-top: 48px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  text-align: center;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+  opacity: 0; transform: translateY(30px);
+  backdrop-filter: blur(10px);
+}
+.stat-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(70,236,19,0.05) 0%, transparent 60%);
+  opacity: 0; transition: var(--transition);
+}
+.stat-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+  box-shadow: 0 0 30px rgba(70,236,19,0.2), 0 20px 40px rgba(0,0,0,0.3);
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card.visible { opacity:1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease; }
+.stat-icon { font-size: 1.8rem; margin-bottom: 12px; }
+.stat-number {
+  font-size: 2.8rem; font-weight: 800;
+  color: var(--primary); line-height: 1;
+  margin-bottom: 8px;
+  font-family: var(--font-en);
+}
+.stat-label {
+  font-size: 0.85rem; color: var(--subtext); font-weight: 500;
+}
+.stat-label-ar {
+  font-family: var(--font-ar); font-size: 0.78rem;
+  color: var(--subtext); opacity: 0.7; margin-top: 2px;
+}
+
+/* ============================================================
+   DIAGRAM CONTAINERS
+   ============================================================ */
+.diagram-section {
+  margin-top: 48px;
+}
+.diagram-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+.diagram-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+}
+.diagram-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+}
+.diagram-title {
+  font-size: 1.2rem; font-weight: 700; color: var(--text);
+}
+.diagram-title span { color: var(--primary); }
+.diagram-badge {
+  padding: 4px 14px; border-radius: 100px;
+  background: var(--primary-dim); border: 1px solid var(--border);
+  font-size: 0.75rem; font-weight: 600; color: var(--primary);
+}
+.diagram-scroll-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+.diagram-scroll-wrap::-webkit-scrollbar { height: 4px; }
+.diagram-scroll-wrap::-webkit-scrollbar-thumb { background: var(--primary); }
+.scroll-hint {
+  display: none; font-size: 0.75rem; color: var(--subtext);
+  text-align: center; margin-top: 8px;
+}
+@media(max-width:768px){ .scroll-hint { display: block; } }
+
+/* ============================================================
+   USE CASE DIAGRAM SVG STYLES
+   ============================================================ */
+.uc-system-boundary {
+  fill: rgba(28,46,23,0.6);
+  stroke: rgba(70,236,19,0.3);
+  stroke-width: 1.5;
+  rx: 20; ry: 20;
+}
+.uc-usecase {
+  fill: var(--surface2);
+  stroke: rgba(70,236,19,0.4);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.uc-usecase:hover { fill: rgba(70,236,19,0.15); stroke: var(--primary); }
+.uc-actor-body { stroke: rgba(70,236,19,0.6); stroke-width: 1.5; fill: none; }
+.uc-actor-head { fill: none; stroke: rgba(70,236,19,0.6); stroke-width: 1.5; }
+.uc-line { stroke: rgba(70,236,19,0.3); stroke-width: 1; fill: none; }
+.uc-line-dashed { stroke: rgba(70,236,19,0.4); stroke-width: 1; stroke-dasharray: 5,4; fill: none; }
+.uc-text { fill: var(--text); font-family: var(--font-en); font-size: 13px; text-anchor: middle; font-weight: 600; }
+.uc-actor-label { fill: var(--subtext); font-family: var(--font-en); font-size: 12px; text-anchor: middle; font-weight: 700; }
+.uc-boundary-label { fill: var(--primary); font-family: var(--font-en); font-size: 15px; font-weight: 800; }
+.uc-relation-label { fill: var(--subtext); font-family: var(--font-en); font-size: 10px; font-style: italic; font-weight: 500; }
+.uc-arrow { fill: rgba(70,236,19,0.5); }
+
+/* Animated dashed lines */
+.uc-line-animated {
+  stroke: rgba(70,236,19,0.4);
+  stroke-width: 1.2;
+  stroke-dasharray: 6,4;
+  fill: none;
+  animation: dashFlow 2s linear infinite;
+}
+@keyframes dashFlow {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ============================================================
+   DFD DIAGRAM SVG STYLES
+   ============================================================ */
+.dfd-process {
+  fill: var(--surface2); stroke: rgba(70,236,19,0.5);
+  stroke-width: 1.5; rx: 12;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.dfd-process:hover { fill: rgba(70,236,19,0.15); stroke: var(--primary); }
+.dfd-entity { fill: rgba(28,46,23,0.8); stroke: rgba(70,236,19,0.6); stroke-width: 1.5; }
+.dfd-store-open {
+  fill: rgba(36,59,30,0.7);
+  stroke: rgba(70,236,19,0.5); stroke-width: 1.5;
+}
+.dfd-text { fill: var(--text); font-family: var(--font-en); font-size: 13px; text-anchor: middle; font-weight: 700; }
+.dfd-text-sm { fill: var(--subtext); font-family: var(--font-en); font-size: 10px; text-anchor: middle; }
+.dfd-flow-label { fill: var(--subtext); font-family: var(--font-en); font-size: 10px; font-weight: 600; }
+.dfd-num { fill: var(--primary); font-family: var(--font-en); font-size: 11px; font-weight: 900; text-anchor: middle; }
+.dfd-arrow-marker { fill: rgba(70,236,19,0.6); }
+.dfd-flow {
+  fill: none; stroke: rgba(70,236,19,0.4); stroke-width: 1.2;
+  stroke-dasharray: 200;
+  stroke-dashoffset: 200;
+}
+.dfd-flow.animated {
+  animation: flowDraw 1.5s ease forwards, flowPulse 3s 1.5s ease-in-out infinite;
+}
+@keyframes flowDraw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes flowPulse {
+  0%,100%{ stroke: rgba(70,236,19,0.4); }
+  50%{ stroke: rgba(70,236,19,0.7); }
+}
+.dfd-flow-moving {
+  fill: none; stroke: rgba(70,236,19,0.5); stroke-width: 1.2;
+  stroke-dasharray: 6,5;
+  animation: movingDash 2s linear infinite;
+}
+@keyframes movingDash {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* ============================================================
+   TOOLTIP
+   ============================================================ */
+#tooltip {
+  position: fixed; z-index: 1000;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  max-width: 280px;
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(70,236,19,0.1);
+}
+#tooltip.show { opacity: 1; visibility: visible; }
+#tooltip h4 { color: var(--primary); font-size: 0.95rem; margin-bottom: 6px; font-weight: 800; }
+#tooltip p { color: var(--subtext); font-size: 0.85rem; line-height: 1.5; font-weight: 500; }
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+#modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+}
+#modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px; max-width: 520px; width: 100%;
+  position: relative;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 40px rgba(70,236,19,0.1);
+  animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn {
+  from { opacity:0; transform: scale(0.9) translateY(20px); }
+  to { opacity:1; transform: scale(1) translateY(0); }
+}
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--subtext); cursor: pointer; font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { border-color: var(--primary); color: var(--primary); }
+.modal-icon { font-size: 2.8rem; margin-bottom: 16px; color: var(--primary); }
+.modal-title { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
+.modal-body { color: var(--text); font-size: 0.95rem; line-height: 1.7; }
+.modal-body ul { margin: 12px 0 0 16px; }
+.modal-body li { margin-bottom: 6px; }
+.modal-tag {
+  display: inline-flex; padding: 4px 12px; border-radius: 100px;
+  background: var(--primary-dim); border: 1px solid var(--border);
+  font-size: 0.75rem; color: var(--primary); font-weight: 600;
+  margin-bottom: 16px;
+}
+
+/* ============================================================
+   TECH STACK SECTION
+   ============================================================ */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px; margin-top: 48px;
+}
+.tech-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 28px 20px;
+  text-align: center; transition: var(--transition);
+  cursor: default;
+  opacity: 0; transform: translateY(20px);
+}
+.tech-card.visible { opacity: 1; transform: translateY(0); transition: opacity 0.5s ease, transform 0.5s ease; }
+.tech-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+  box-shadow: 0 0 24px rgba(70,236,19,0.2);
+}
+.tech-icon { margin-bottom: 16px; height: 48px; display: flex; align-items: center; justify-content: center; }
+.tech-icon svg { width: 42px; height: 42px; }
+.tech-icon i { font-size: 2.8rem; color: var(--primary); }
+.tech-name { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+.tech-role { font-size: 0.85rem; color: var(--subtext); line-height: 1.5; font-weight: 500; }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  position: relative; z-index: 1;
+  padding: 40px 24px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.footer-line {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  margin-bottom: 32px;
+}
+.footer-logo {
+  font-size: 1.5rem; font-weight: 800; color: var(--primary);
+  margin-bottom: 8px;
+}
+.footer-sub { color: var(--subtext); font-size: 0.85rem; }
+
+/* ============================================================
+   LEGEND
+   ============================================================ */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  margin-top: 20px;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--subtext);
+}
+.legend-color {
+  width: 24px; height: 10px; border-radius: 2px;
+}
+.legend-dash {
+  width: 24px; height: 2px;
+  border-top: 2px dashed rgba(70,236,19,0.5);
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">B·AI</div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip">
+  <h4 id="tooltip-title"></h4>
+  <p id="tooltip-desc"></p>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-icon" id="modal-icon"></div>
+    <div class="modal-tag" id="modal-tag">Process</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-badge">B·AI</div>
+    Budget AI
+  </div>
+  <div class="nav-links">
+    <a href="#hero">Home</a>
+    <a href="#overview">Overview</a>
+    <a href="#usecase">Use Case</a>
+    <a href="#dfd0">DFD L0</a>
+    <a href="#dfd1">DFD L1</a>
+    <a href="#techstack">Tech Stack</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section id="hero">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-orb"></div>
+  <div class="hero-content">
+    <div class="hero-logo">B·AI</div>
+    <h1 class="hero-title">Budget <span>AI</span></h1>
+    <p class="hero-sub">System Analysis Documentation — DFD &amp; Use Case Diagrams<br>
+    <small style="font-size:0.85em;opacity:0.7;">AI For Leaders — Faculty of Artificial Intelligence, Kafr El-Sheikh University</small></p>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><i class="fa-solid fa-users"></i> <span>Ahmed Ali & Ibrahim Othman</span></div>
+      <div class="hero-meta-item"><i class="fa-solid fa-graduation-cap"></i> <span>Level 3 - Bio - Second Semester</span></div>
+      <div class="hero-meta-item"><i class="fa-solid fa-book"></i> <span>AI For Leaders</span></div>
+      <div class="hero-meta-item"><i class="fa-solid fa-calendar-days"></i> <span>2025 / 2026</span></div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-arrow"></div>
+      <span>Scroll to explore</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OVERVIEW SECTION
+     ============================================================ -->
+<section id="overview">
+  <div class="section-inner">
+    <div class="section-tag">Project Overview</div>
+    <h2 class="section-title">Budget AI at a Glance</h2>
+    <div class="divider"></div>
+    <p class="section-subtitle">
+      A Flutter-based personal finance app powered by <strong style="color:var(--primary)">Naseh AI</strong> (Gemini), 
+      helping users track expenses, manage debts, and receive personalized financial advice.
+    </p>
+    <div class="stats-grid">
+      <div class="stat-card" data-target="3" data-delay="0">
+        <div class="stat-icon"><i class="fa-solid fa-users-gear"></i></div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">System Actors</div>
+      </div>
+      <div class="stat-card" data-target="7" data-delay="100">
+        <div class="stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Core Use Cases</div>
+      </div>
+      <div class="stat-card" data-target="2" data-delay="200">
+        <div class="stat-icon"><i class="fa-solid fa-diagram-project"></i></div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">DFD Levels</div>
+      </div>
+      <div class="stat-card" data-target="8" data-delay="300">
+        <div class="stat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Key Features</div>
+      </div>
+      <div class="stat-card" data-target="3" data-delay="400">
+        <div class="stat-icon"><i class="fa-solid fa-link"></i></div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">External Systems</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     USE CASE DIAGRAM SECTION
+     ============================================================ -->
+<section id="usecase">
+  <div class="section-inner">
+    <div class="section-tag">UML Diagram</div>
+    <h2 class="section-title">Use Case <span style="color:var(--primary)">Diagram</span></h2>
+    <div class="divider"></div>
+    <p class="section-subtitle">Interactive diagram showing all system actors and their interactions. Hover over elements for details, click use cases to learn more.</p>
+
+    <div class="diagram-section">
+      <div class="diagram-card">
+        <div class="diagram-header">
+          <div class="diagram-title">Use Case Diagram — <span>Budget AI System</span></div>
+          <div class="diagram-badge">Core Interactions</div>
+        </div>
+        <div class="diagram-scroll-wrap">
+          <!-- USE CASE SVG -->
+          <svg id="uc-svg" viewBox="0 0 960 620" width="960" height="620" style="min-width:760px;display:block;">
+            <defs>
+              <marker id="uc-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" class="uc-arrow"/>
+              </marker>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="surfaceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#243B1E;stop-opacity:1"/>
+                <stop offset="100%" style="stop-color:#1C2E17;stop-opacity:1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- System Boundary -->
+            <rect x="170" y="40" width="620" height="540" rx="20" ry="20"
+              fill="rgba(28,46,23,0.5)" stroke="rgba(70,236,19,0.25)" stroke-width="1.5" stroke-dasharray="8,4"/>
+            <text x="480" y="30" class="uc-boundary-label" text-anchor="middle" font-size="14">Budget AI System</text>
+
+            <!-- LEFT ACTORS: User & Admin -->
+            <!-- User (المستخدم) -->
+            <g class="uc-actor" data-actor="user" style="cursor:pointer"
+               onmouseenter="actorHover('user',event)" onmouseleave="actorLeave()">
+              <!-- head -->
+              <circle cx="70" cy="200" r="18" class="uc-actor-head"/>
+              <!-- body -->
+              <line x1="70" y1="218" x2="70" y2="270" class="uc-actor-body"/>
+              <!-- arms -->
+              <line x1="40" y1="238" x2="100" y2="238" class="uc-actor-body"/>
+              <!-- legs -->
+              <line x1="70" y1="270" x2="45" y2="305" class="uc-actor-body"/>
+              <line x1="70" y1="270" x2="95" y2="305" class="uc-actor-body"/>
+              <text x="70" y="325" class="uc-actor-label">User</text>
+            </g>
+
+            <!-- Admin (المسؤول) -->
+            <g class="uc-actor" data-actor="admin" style="cursor:pointer"
+               onmouseenter="actorHover('admin',event)" onmouseleave="actorLeave()">
+              <circle cx="70" cy="430" r="18" class="uc-actor-head" stroke="rgba(70,236,19,0.8)"/>
+              <line x1="70" y1="448" x2="70" y2="500" class="uc-actor-body"/>
+              <line x1="40" y1="468" x2="100" y2="468" class="uc-actor-body"/>
+              <line x1="70" y1="500" x2="45" y2="535" class="uc-actor-body"/>
+              <line x1="70" y1="500" x2="95" y2="535" class="uc-actor-body"/>
+              <text x="70" y="555" class="uc-actor-label">Admin</text>
+            </g>
+
+            <!-- RIGHT ACTORS -->
+            <!-- Naseh AI -->
+            <g class="uc-actor" data-actor="naseh" style="cursor:pointer"
+               onmouseenter="actorHover('naseh',event)" onmouseleave="actorLeave()">
+              <circle cx="890" cy="180" r="18" class="uc-actor-head" stroke="rgba(70,236,19,0.9)" filter="url(#glow)"/>
+              <line x1="890" y1="198" x2="890" y2="248" class="uc-actor-body"/>
+              <line x1="860" y1="218" x2="920" y2="218" class="uc-actor-body"/>
+              <line x1="890" y1="248" x2="865" y2="283" class="uc-actor-body"/>
+              <line x1="890" y1="248" x2="915" y2="283" class="uc-actor-body"/>
+              <text x="890" y="298" class="uc-actor-label">Naseh AI</text>
+            </g>
+
+            <!-- Firebase -->
+            <g class="uc-actor" data-actor="firebase" style="cursor:pointer"
+               onmouseenter="actorHover('firebase',event)" onmouseleave="actorLeave()">
+              <circle cx="890" cy="390" r="18" class="uc-actor-head" stroke="#FFA000" fill="none" stroke-width="1.5"/>
+              <line x1="890" y1="408" x2="890" y2="458" class="uc-actor-body" stroke="#FFA000" stroke-width="1.5"/>
+              <line x1="860" y1="428" x2="920" y2="428" class="uc-actor-body" stroke="#FFA000" stroke-width="1.5"/>
+              <line x1="890" y1="458" x2="865" y2="493" class="uc-actor-body" stroke="#FFA000" stroke-width="1.5"/>
+              <line x1="890" y1="458" x2="915" y2="493" class="uc-actor-body" stroke="#FFA000" stroke-width="1.5"/>
+              <text x="890" y="510" class="uc-actor-label" fill="#FFA000">Firebase</text>
+            </g>
+
+            <!-- USE CASES -->
+            <g class="uc-usecase-group" data-uc="uc1"
+               onmouseenter="ucHover('uc1',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc1')" style="cursor:pointer">
+              <ellipse cx="340" cy="110" rx="115" ry="38" class="uc-usecase" id="uc1-el"/>
+              <text x="340" y="114" class="uc-text">Manage Assets</text>
+            </g>
+
+            <!-- UC2: Track Daily Expenses -->
+            <g class="uc-usecase-group" data-uc="uc2"
+               onmouseenter="ucHover('uc2',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc2')" style="cursor:pointer">
+              <ellipse cx="340" cy="220" rx="115" ry="38" class="uc-usecase" id="uc2-el"/>
+              <text x="340" y="224" class="uc-text">Track Expenses</text>
+            </g>
+
+            <!-- UC3: Manage Debts -->
+            <g class="uc-usecase-group" data-uc="uc3"
+               onmouseenter="ucHover('uc3',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc3')" style="cursor:pointer">
+              <ellipse cx="340" cy="330" rx="115" ry="38" class="uc-usecase" id="uc3-el"/>
+              <text x="340" y="334" class="uc-text">Manage Debts</text>
+            </g>
+
+            <g class="uc-usecase-group" data-uc="uc4"
+               onmouseenter="ucHover('uc4',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc4')" style="cursor:pointer">
+              <ellipse cx="620" cy="150" rx="125" ry="40" class="uc-usecase" id="uc4-el"
+                stroke="rgba(70,236,19,0.7)" filter="url(#glow)"/>
+              <text x="620" y="154" class="uc-text" font-weight="700">AI Consultation</text>
+            </g>
+
+            <g class="uc-usecase-group" data-uc="uc5"
+               onmouseenter="ucHover('uc5',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc5')" style="cursor:pointer">
+              <ellipse cx="620" cy="270" rx="115" ry="38" class="uc-usecase" id="uc5-el"/>
+              <text x="620" y="274" class="uc-text">Export Reports</text>
+            </g>
+
+            <g class="uc-usecase-group" data-uc="uc6"
+               onmouseenter="ucHover('uc6',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc6')" style="cursor:pointer">
+              <ellipse cx="480" cy="420" rx="115" ry="38" class="uc-usecase" id="uc6-el"/>
+              <text x="480" y="424" class="uc-text">Privacy Mode</text>
+            </g>
+
+            <g class="uc-usecase-group" data-uc="uc7"
+               onmouseenter="ucHover('uc7',event)" onmouseleave="ucLeave()"
+               onclick="ucClick('uc7')" style="cursor:pointer">
+              <ellipse cx="480" cy="530" rx="115" ry="38" class="uc-usecase" id="uc7-el"
+                stroke="rgba(70,236,19,0.8)"/>
+              <text x="480" y="534" class="uc-text" fill="#46EC13">Admin Panel</text>
+            </g>
+
+            <!-- ASSOCIATION LINES: User → UCs 1-6 -->
+            <line x1="100" y1="220" x2="225" y2="130" class="uc-line" marker-end="url(#uc-arrow)" id="ul1"/>
+            <line x1="100" y1="240" x2="225" y2="220" class="uc-line" marker-end="url(#uc-arrow)" id="ul2"/>
+            <line x1="100" y1="250" x2="225" y2="310" class="uc-line" marker-end="url(#uc-arrow)" id="ul3"/>
+            <line x1="100" y1="235" x2="495" y2="150" class="uc-line" marker-end="url(#uc-arrow)" id="ul4"/>
+            <line x1="100" y1="240" x2="505" y2="262" class="uc-line" marker-end="url(#uc-arrow)" id="ul5"/>
+            <line x1="100" y1="260" x2="365" y2="408" class="uc-line" marker-end="url(#uc-arrow)" id="ul6"/>
+
+            <!-- Admin → UC7 -->
+            <line x1="100" y1="460" x2="365" y2="525" class="uc-line"
+              stroke="rgba(70,236,19,0.5)" stroke-width="1.5"
+              marker-end="url(#uc-arrow)" id="al7"/>
+
+            <!-- UC4 → Naseh AI -->
+            <line x1="745" y1="155" x2="868" y2="190" class="uc-line-animated" marker-end="url(#uc-arrow)"/>
+
+            <!-- UC1,2,3 → Firebase -->
+            <line x1="455" y1="118" x2="865" y2="400" class="uc-line" stroke="#FFA00050" marker-end="url(#uc-arrow)"/>
+            <line x1="455" y1="225" x2="862" y2="398" class="uc-line" stroke="#FFA00050" marker-end="url(#uc-arrow)"/>
+            <line x1="455" y1="332" x2="860" y2="398" class="uc-line" stroke="#FFA00050" marker-end="url(#uc-arrow)"/>
+
+            <!-- include / extend dashed -->
+            <!-- UC4 include -->
+            <line x1="480" y1="152" x2="480" y2="190" class="uc-line-dashed" stroke-dasharray="5,4"/>
+            <text x="492" y="174" class="uc-relation-label">«include»</text>
+
+            <!-- UC5 extend -->
+            <line x1="590" y1="270" x2="504" y2="270" class="uc-line-dashed"/>
+            <text x="525" y="262" class="uc-relation-label">«extend»</text>
+          </svg>
+        </div>
+        <div class="scroll-hint">← Scroll horizontally to explore →</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-color" style="background:rgba(70,236,19,0.15);border:1px solid rgba(70,236,19,0.4)"></div> Use Case</div>
+          <div class="legend-item"><div class="legend-dash"></div> «include» / «extend»</div>
+          <div class="legend-item"><div class="legend-color" style="background:transparent;border-top:1px solid rgba(70,236,19,0.3);width:24px"></div> Association</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     DFD LEVEL 0 — CONTEXT DIAGRAM
+     ============================================================ -->
+<section id="dfd0">
+  <div class="section-inner">
+    <div class="section-tag">DFD — Level 0</div>
+    <h2 class="section-title">Context <span style="color:var(--primary)">Diagram</span></h2>
+    <div class="divider"></div>
+    <p class="section-subtitle">High-level overview showing Budget AI as a single process with all external entities and data flows.</p>
+
+    <div class="diagram-section">
+      <div class="diagram-card">
+        <div class="diagram-header">
+          <div class="diagram-title">DFD — <span>Context Diagram (Level 0)</span></div>
+          <div class="diagram-badge">System Context</div>
+        </div>
+        <div class="diagram-scroll-wrap">
+          <svg id="dfd0-svg" viewBox="0 0 900 560" width="900" height="560" style="min-width:700px;display:block;">
+            <defs>
+              <marker id="dfd-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="rgba(70,236,19,0.7)"/>
+              </marker>
+              <marker id="dfd-arrow-orange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="#FFA000"/>
+              </marker>
+              <filter id="centerGlow">
+                <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#243B1E"/>
+                <stop offset="100%" style="stop-color:#1C2E17"/>
+              </linearGradient>
+            </defs>
+
+            <!-- CENTER PROCESS -->
+            <rect x="310" y="200" width="280" height="140" rx="20" ry="20"
+              fill="url(#centerGrad)" stroke="rgba(70,236,19,0.7)" stroke-width="2"
+              filter="url(#centerGlow)"/>
+            <text x="450" y="262" class="dfd-text" font-size="16" font-weight="900" fill="#46EC13">0</text>
+            <text x="450" y="285" class="dfd-text" font-size="14">Budget AI System</text>
+            <text x="450" y="310" class="dfd-text-sm" font-size="10" fill="rgba(70,236,19,0.6)">AI-Powered Core</text>
+
+            <!-- TOP ENTITY: User -->
+            <rect x="340" y="30" width="220" height="70" rx="10" class="dfd-entity"/>
+            <text x="450" y="65" class="dfd-text" font-size="15">User</text>
+            <text x="450" y="82" class="dfd-text-sm">End User Interaction</text>
+
+            <!-- RIGHT ENTITY: Naseh AI -->
+            <rect x="740" y="220" width="145" height="70" rx="10" class="dfd-entity" stroke="rgba(70,236,19,0.8)"/>
+            <text x="812" y="255" class="dfd-text" fill="#46EC13">Gemini AI</text>
+            <text x="812" y="272" class="dfd-text-sm">Inference Engine</text>
+
+            <!-- BOTTOM ENTITY: Currency APIs -->
+            <rect x="310" y="460" width="280" height="70" rx="10" class="dfd-entity" stroke="rgba(100,200,100,0.4)"/>
+            <text x="450" y="495" class="dfd-text">Market Data APIs</text>
+            <text x="450" y="512" class="dfd-text-sm">Real-time Rates Provider</text>
+
+            <!-- LEFT ENTITY: Firebase -->
+            <rect x="15" y="220" width="145" height="70" rx="10" class="dfd-entity" stroke="#FFA00080"/>
+            <text x="87" y="251" class="dfd-text" fill="#FFA000">Firebase</text>
+            <text x="87" y="268" class="dfd-text-sm">Firestore</text>
+
+            <!-- DATA FLOWS -->
+            <!-- User → System -->
+            <path d="M450,100 L450,200" class="dfd-flow-moving" marker-end="url(#dfd-arrow)"/>
+            <rect x="335" y="140" width="230" height="22" rx="4" fill="rgba(20,34,16,0.9)"/>
+            <text x="450" y="156" class="dfd-flow-label" text-anchor="middle" font-size="10" fill="#A3B99D">Financial Data &amp; Transactions</text>
+
+            <!-- System → User -->
+            <path d="M420,200 L420,100" class="dfd-flow-moving" marker-end="url(#dfd-arrow)" style="margin-left:10px"/>
+            <path d="M420,200 Q410,150 420,100" stroke="rgba(70,236,19,0.5)" stroke-width="1.2" fill="none" stroke-dasharray="5,4" marker-end="url(#dfd-arrow)"/>
+            <rect x="290" y="125" width="125" height="18" rx="3" fill="rgba(20,34,16,0.9)"/>
+            <text x="352" y="138" class="dfd-flow-label" fill="#46EC13" font-size="9.5">AI-Generated Advice</text>
+
+            <!-- System → Naseh AI -->
+            <path d="M590,255 L740,255" class="dfd-flow-moving" marker-end="url(#dfd-arrow)"/>
+            <rect x="615" y="238" width="120" height="15" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="675" y="248" class="dfd-flow-label" text-anchor="middle" font-size="8">Financial Summary &amp; Context</text>
+
+            <!-- Naseh AI → System -->
+            <path d="M740,270 L590,270" class="dfd-flow-moving" marker-end="url(#dfd-arrow)"/>
+            <rect x="615" y="271" width="120" height="18" rx="3" fill="rgba(20,34,16,0.9)"/>
+            <text x="675" y="284" class="dfd-flow-label" text-anchor="middle" font-size="10" fill="#46EC13">Personalized Analysis</text>
+
+            <!-- System → Firebase -->
+            <path d="M310,265 L160,265" class="dfd-flow-moving" marker-end="url(#dfd-arrow-orange)"/>
+            <rect x="165" y="249" width="140" height="15" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="235" y="259" class="dfd-flow-label" text-anchor="middle" font-size="8">Write: Transactions, Wallets</text>
+
+            <!-- Firebase → System -->
+            <path d="M160,280 L310,280" class="dfd-flow-moving" marker-end="url(#dfd-arrow)" style="stroke:#FFA000"/>
+            <rect x="165" y="281" width="140" height="15" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="235" y="291" class="dfd-flow-label" text-anchor="middle" font-size="8" fill="#FFA000">Live Data Stream</text>
+
+            <!-- System → Currency APIs -->
+            <path d="M450,340 L450,460" class="dfd-flow-moving" marker-end="url(#dfd-arrow)"/>
+            <rect x="358" y="390" width="90" height="15" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="403" y="400" class="dfd-flow-label" text-anchor="middle" font-size="8">Rate Request</text>
+
+            <!-- Currency APIs → System -->
+            <path d="M470,460 Q480,400 470,340" stroke="rgba(70,236,19,0.5)" stroke-width="1.2" fill="none" stroke-dasharray="5,4" marker-end="url(#dfd-arrow)"/>
+            <rect x="472" y="390" width="120" height="15" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="532" y="400" class="dfd-flow-label" font-size="8" fill="#46EC13">Live Rates (USD, BTC, EGP)</text>
+          </svg>
+        </div>
+        <div class="scroll-hint">← Scroll horizontally to explore →</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     DFD LEVEL 1
+     ============================================================ -->
+<section id="dfd1">
+  <div class="section-inner">
+    <div class="section-tag">DFD — Level 1</div>
+    <h2 class="section-title">Expanded <span style="color:var(--primary)">Processes</span></h2>
+    <div class="divider"></div>
+    <p class="section-subtitle">Detailed breakdown of all internal processes, data stores, and flows within Budget AI. Click any process for details.</p>
+
+    <div class="diagram-section">
+      <div class="diagram-card">
+        <div class="diagram-header">
+          <div class="diagram-title">DFD — <span>Level 1 (Detailed Processes)</span></div>
+          <div class="diagram-badge">Process Decomposition</div>
+        </div>
+        <div class="diagram-scroll-wrap">
+          <svg id="dfd1-svg" viewBox="0 0 1100 720" width="1100" height="720" style="min-width:900px;display:block;">
+            <defs>
+              <marker id="dfd1-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="rgba(70,236,19,0.65)"/>
+              </marker>
+              <marker id="dfd1-arrow-org" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#FFA000"/>
+              </marker>
+            </defs>
+
+            <!-- EXTERNAL ENTITIES -->
+            <!-- User -->
+            <rect x="10" y="300" width="120" height="55" rx="8" class="dfd-entity"/>
+            <text x="70" y="333" class="dfd-text" font-size="14">User</text>
+
+            <!-- Naseh AI -->
+            <rect x="960" y="220" width="130" height="55" rx="8" class="dfd-entity" stroke="rgba(70,236,19,0.8)"/>
+            <text x="1025" y="243" class="dfd-text" font-size="11" fill="#46EC13">Naseh AI</text>
+            <text x="1025" y="260" class="dfd-text-sm" font-size="8.5">Gemini Model</text>
+
+            <!-- Firebase -->
+            <rect x="960" y="420" width="130" height="55" rx="8" class="dfd-entity" stroke="#FFA00080"/>
+            <text x="1025" y="443" class="dfd-text" font-size="12" fill="#FFA000">Firebase</text>
+            <text x="1025" y="460" class="dfd-text-sm" font-size="10">Cloud Storage</text>
+
+            <!-- Currency APIs -->
+            <rect x="10" y="580" width="130" height="55" rx="8" class="dfd-entity" stroke="rgba(100,200,100,0.4)"/>
+            <text x="75" y="612" class="dfd-text" font-size="13">Currency APIs</text>
+
+            <!-- DATA STORES (open rectangles) -->
+            <!-- D1: Wallets -->
+            <g onclick="storeClick('D1')" style="cursor:pointer" class="store-group" data-store="D1">
+              <line x1="290" y1="620" x2="430" y2="620" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="290" y1="650" x2="430" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="290" y1="620" x2="290" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <rect x="290" y="620" width="140" height="30" fill="rgba(36,59,30,0.8)"/>
+              <text x="305" y="637" class="dfd-text" font-size="10" text-anchor="start" fill="#46EC13">D1</text>
+              <text x="340" y="637" class="dfd-text" font-size="10">Wallets &amp; Assets</text>
+            </g>
+
+            <!-- D2: Transactions -->
+            <g onclick="storeClick('D2')" style="cursor:pointer" class="store-group" data-store="D2">
+              <line x1="460" y1="620" x2="620" y2="620" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="460" y1="650" x2="620" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="460" y1="620" x2="460" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <rect x="460" y="620" width="160" height="30" fill="rgba(36,59,30,0.8)"/>
+              <text x="475" y="637" class="dfd-text" font-size="10" text-anchor="start" fill="#46EC13">D2</text>
+              <text x="510" y="637" class="dfd-text" font-size="10">Transactions</text>
+            </g>
+
+            <!-- D3: Debt Records -->
+            <g onclick="storeClick('D3')" style="cursor:pointer" class="store-group" data-store="D3">
+              <line x1="640" y1="620" x2="790" y2="620" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="640" y1="650" x2="790" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="640" y1="620" x2="640" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <rect x="640" y="620" width="150" height="30" fill="rgba(36,59,30,0.8)"/>
+              <text x="655" y="637" class="dfd-text" font-size="10" text-anchor="start" fill="#46EC13">D3</text>
+              <text x="690" y="637" class="dfd-text" font-size="10">Debt Records</text>
+            </g>
+
+            <!-- D4: User Preferences -->
+            <g onclick="storeClick('D4')" style="cursor:pointer" class="store-group" data-store="D4">
+              <line x1="810" y1="620" x2="950" y2="620" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="810" y1="650" x2="950" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <line x1="810" y1="620" x2="810" y2="650" stroke="rgba(70,236,19,0.5)" stroke-width="1.5"/>
+              <rect x="810" y="620" width="140" height="30" fill="rgba(36,59,30,0.8)"/>
+              <text x="825" y="637" class="dfd-text" font-size="10" text-anchor="start" fill="#46EC13">D4</text>
+              <text x="860" y="637" class="dfd-text" font-size="10">User Prefs</text>
+            </g>
+
+            <!-- PROCESSES -->
+            <!-- 1.0 Auth -->
+            <g onclick="processClick('1.0')" style="cursor:pointer" class="process-group" data-proc="1.0">
+              <rect x="230" y="30" width="160" height="75" rx="12" class="dfd-process" id="p1"/>
+              <text x="310" y="58" class="dfd-num">1.0</text>
+              <text x="310" y="74" class="dfd-text" font-size="10">Authenticate &amp;</text>
+              <text x="310" y="88" class="dfd-text" font-size="10">Authorize User</text>
+            </g>
+
+            <!-- 2.0 Assets -->
+            <g onclick="processClick('2.0')" style="cursor:pointer" class="process-group" data-proc="2.0">
+              <rect x="230" y="160" width="160" height="75" rx="12" class="dfd-process" id="p2"/>
+              <text x="310" y="188" class="dfd-num">2.0</text>
+              <text x="310" y="204" class="dfd-text" font-size="10">Manage Financial</text>
+              <text x="310" y="218" class="dfd-text" font-size="10">Assets</text>
+            </g>
+
+            <!-- 3.0 Expenses -->
+            <g onclick="processClick('3.0')" style="cursor:pointer" class="process-group" data-proc="3.0">
+              <rect x="230" y="290" width="160" height="75" rx="12" class="dfd-process" id="p3"/>
+              <text x="310" y="318" class="dfd-num">3.0</text>
+              <text x="310" y="334" class="dfd-text" font-size="10">Track Expenses &amp;</text>
+              <text x="310" y="348" class="dfd-text" font-size="10">Commitments</text>
+            </g>
+
+            <!-- 4.0 Debts -->
+            <g onclick="processClick('4.0')" style="cursor:pointer" class="process-group" data-proc="4.0">
+              <rect x="230" y="430" width="160" height="75" rx="12" class="dfd-process" id="p4"/>
+              <text x="310" y="458" class="dfd-num">4.0</text>
+              <text x="310" y="474" class="dfd-text" font-size="10">Manage Debt</text>
+              <text x="310" y="488" class="dfd-text" font-size="10">Records</text>
+            </g>
+
+            <!-- 5.0 AI Engine -->
+            <g onclick="processClick('5.0')" style="cursor:pointer" class="process-group" data-proc="5.0">
+              <rect x="600" y="160" width="180" height="80" rx="12" class="dfd-process" id="p5"
+                stroke="rgba(70,236,19,0.8)"/>
+              <text x="690" y="195" class="dfd-num" font-size="14">5.0</text>
+              <text x="690" y="215" class="dfd-text" font-size="11" fill="#46EC13">AI Advisory Engine</text>
+            </g>
+
+            <!-- 6.0 Reports -->
+            <g onclick="processClick('6.0')" style="cursor:pointer" class="process-group" data-proc="6.0">
+              <rect x="600" y="310" width="160" height="75" rx="12" class="dfd-process" id="p6"/>
+              <text x="680" y="338" class="dfd-num">6.0</text>
+              <text x="680" y="354" class="dfd-text" font-size="10">Generate &amp; Export</text>
+              <text x="680" y="368" class="dfd-text" font-size="10">Reports</text>
+            </g>
+
+            <!-- 7.0 Exchange Rates -->
+            <g onclick="processClick('7.0')" style="cursor:pointer" class="process-group" data-proc="7.0">
+              <rect x="230" y="560" width="160" height="50" rx="12" class="dfd-process" id="p7"/>
+              <text x="310" y="581" class="dfd-num">7.0</text>
+              <text x="310" y="597" class="dfd-text" font-size="10">Fetch Exchange Rates</text>
+            </g>
+
+            <!-- DATA FLOW LINES -->
+            <!-- User → 1.0 -->
+            <line x1="130" y1="315" x2="230" y2="67" stroke="rgba(70,236,19,0.4)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="155" y="190" class="dfd-flow-label" font-size="8" fill="#A3B99D">Login Credentials</text>
+
+            <!-- User → 2.0 -->
+            <line x1="130" y1="318" x2="230" y2="197" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="145" y="258" class="dfd-flow-label" font-size="7.5" fill="#A3B99D">Wallet Data</text>
+
+            <!-- User → 3.0 -->
+            <line x1="130" y1="327" x2="230" y2="327" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="148" y="320" class="dfd-flow-label" font-size="7.5" fill="#A3B99D">Expense Entry</text>
+
+            <!-- User → 4.0 -->
+            <line x1="130" y1="340" x2="230" y2="467" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="148" y="415" class="dfd-flow-label" font-size="7.5" fill="#A3B99D">Debt Info</text>
+
+            <!-- 1.0 → D4 -->
+            <line x1="310" y1="105" x2="880" y2="620" stroke="rgba(70,236,19,0.25)" stroke-width="1" stroke-dasharray="3,4" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- 2.0 ↔ D1 -->
+            <line x1="330" y1="235" x2="360" y2="620" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- 3.0 ↔ D2 -->
+            <line x1="350" y1="365" x2="540" y2="620" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- 4.0 ↔ D3 -->
+            <line x1="360" y1="505" x2="715" y2="620" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- D1,D2 → 5.0 AI Engine -->
+            <line x1="430" y1="635" x2="600" y2="220" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <line x1="540" y1="630" x2="602" y2="220" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <line x1="640" y1="620" x2="618" y2="240" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- 5.0 → Naseh AI -->
+            <line x1="780" y1="200" x2="960" y2="248" stroke="rgba(70,236,19,0.5)" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#dfd1-arrow)"/>
+            <rect x="838" y="206" width="90" height="14" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="883" y="216" class="dfd-flow-label" text-anchor="middle" font-size="8">Analysis Request</text>
+
+            <!-- Naseh AI → 5.0 -->
+            <line x1="960" y1="262" x2="780" y2="214" stroke="rgba(70,236,19,0.5)" stroke-width="1.2" stroke-dasharray="5,3" marker-end="url(#dfd1-arrow)"/>
+            <rect x="838" y="224" width="90" height="14" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="883" y="234" class="dfd-flow-label" text-anchor="middle" font-size="8" fill="#46EC13">AI Response</text>
+
+            <!-- 5.0 → User (advice) -->
+            <line x1="600" y1="190" x2="130" y2="320" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- D2 → 6.0 Reports -->
+            <line x1="540" y1="625" x2="640" y2="348" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- 6.0 → User -->
+            <line x1="600" y1="348" x2="130" y2="330" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <rect x="310" y="342" width="100" height="18" rx="3" fill="rgba(20,34,16,0.9)"/>
+            <text x="360" y="355" class="dfd-flow-label" text-anchor="middle" font-size="10" fill="#46EC13">Reports Export</text>
+
+            <!-- 7.0 → Currency APIs -->
+            <line x1="285" y1="585" x2="140" y2="608" stroke="rgba(70,236,19,0.35)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="190" y="595" class="dfd-flow-label" font-size="7.5">Rate Request</text>
+
+            <!-- Currency APIs → 7.0 -->
+            <line x1="140" y1="600" x2="230" y2="590" stroke="rgba(70,236,19,0.5)" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#dfd1-arrow)"/>
+            <text x="160" y="608" class="dfd-flow-label" font-size="7.5" fill="#46EC13">Exchange Rates</text>
+
+            <!-- 7.0 → D1 -->
+            <line x1="310" y1="560" x2="330" y2="650" stroke="rgba(70,236,19,0.3)" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#dfd1-arrow)"/>
+
+            <!-- All → Firebase (representative lines) -->
+            <line x1="390" y1="197" x2="960" y2="440" stroke="#FFA00030" stroke-width="1" stroke-dasharray="3,5" marker-end="url(#dfd1-arrow-org)"/>
+            <line x1="390" y1="327" x2="960" y2="450" stroke="#FFA00030" stroke-width="1" stroke-dasharray="3,5" marker-end="url(#dfd1-arrow-org)"/>
+            <line x1="780" y1="350" x2="960" y2="445" stroke="#FFA00030" stroke-width="1" stroke-dasharray="3,5" marker-end="url(#dfd1-arrow-org)"/>
+            <rect x="820" y="365" width="80" height="14" rx="3" fill="rgba(20,34,16,0.85)"/>
+            <text x="860" y="375" class="dfd-flow-label" text-anchor="middle" font-size="7.5" fill="#FFA000">Firebase Sync</text>
+
+          </svg>
+        </div>
+        <div class="scroll-hint">← Scroll horizontally to explore →</div>
+        <div class="legend">
+          <div class="legend-item">
+            <div style="width:28px;height:28px;border-radius:6px;background:rgba(36,59,30,0.8);border:1px solid rgba(70,236,19,0.5);display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:#46EC13">n.0</div>
+            Process
+          </div>
+          <div class="legend-item">
+            <div style="width:28px;height:16px;background:rgba(36,59,30,0.8);border:1px solid rgba(70,236,19,0.5);border-left:none;display:flex;align-items:center;justify-content:center;font-size:0.6rem;color:#46EC13;font-weight:700">Dn</div>
+            Data Store
+          </div>
+          <div class="legend-item">
+            <div style="width:28px;height:16px;background:rgba(28,46,23,0.8);border:1px solid rgba(70,236,19,0.5)"></div>
+            External Entity
+          </div>
+          <div class="legend-item"><div class="legend-dash"></div> Data Flow</div>
+          <div class="legend-item">
+            <div style="width:24px;height:2px;background:#FFA00050;border-top:1px dashed #FFA000"></div>
+            Firebase Sync
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TECH STACK SECTION
+     ============================================================ -->
+<section id="techstack">
+  <div class="section-inner">
+    <div class="section-tag">Built With</div>
+    <h2 class="section-title">Technology <span style="color:var(--primary)">Stack</span></h2>
+    <div class="divider"></div>
+    <p class="section-subtitle">The technologies powering Budget AI across frontend, backend, and AI layers.</p>
+    <div class="tech-grid">
+      <div class="tech-card" data-delay="0">
+        <div class="tech-icon"><svg viewBox="0 0 166.4 166.4"><path fill="#02539a" d="M166.4 83.2L130.2 47 62.4 114.8l36.2 36.2z"/><path fill="#40d1ff" d="M130.2 47L83.2 0 0 83.2l47 47 83.2-83.2z"/></svg></div>
+        <div class="tech-name">Flutter</div>
+        <div class="tech-role">Cross-platform UI framework — High performance Web/Mobile</div>
+      </div>
+      <div class="tech-card" data-delay="100">
+        <div class="tech-icon"><svg viewBox="0 0 256 351"><path d="M1.2 288.7l1.7-2.1L128 3.5l3.8 4.2L254.7 289l-1.3 2.7-124.1 70-2.6-.4L1.2 288.7z" fill="#FFCA28"/><path d="M128 3.5l-3.8 4.2L1.2 288.7l126.8 71.3 126.7-71.3L128 3.5z" fill="#FFA000"/><path d="M131.5 178.5l-3.5-3.5-91.3 91.3 3.5 3.5 91.3-91.3z" fill="#039BE5"/><path d="M128 3.5L1.2 288.7l126.8-124.3V3.5z" fill="#FFCA28"/></svg></div>
+        <div class="tech-name">Firebase</div>
+        <div class="tech-role">Cloud infrastructure — Real-time DB & Authentication</div>
+      </div>
+      <div class="tech-card" data-delay="200">
+        <div class="tech-icon"><svg viewBox="0 0 24 24"><path fill="#46EC13" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z"/></svg></div>
+        <div class="tech-name">Gemini AI</div>
+        <div class="tech-role">Google's Generative AI — Powers the intelligent advisor</div>
+      </div>
+      <div class="tech-card" data-delay="300">
+        <div class="tech-icon"><i class="fa-solid fa-gears"></i></div>
+        <div class="tech-name">Provider</div>
+        <div class="tech-role">State Management — Scalable business logic handling</div>
+      </div>
+      <div class="tech-card" data-delay="400">
+        <div class="tech-icon"><i class="fa-solid fa-route"></i></div>
+        <div class="tech-name">GoRouter</div>
+        <div class="tech-role">Deep Linking — Modern navigation for complex apps</div>
+      </div>
+      <div class="tech-card" data-delay="500">
+        <div class="tech-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <div class="tech-name">fl_chart</div>
+        <div class="tech-role">Visual Analytics — Data-driven insights visualization</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-line"></div>
+  <div class="footer-logo">B·AI</div>
+  <p class="footer-sub">Budget AI — Academic Project Documentation<br>
+  <small style="opacity:0.5">AI For Leaders · Faculty of Artificial Intelligence · Kafr El-Sheikh University · 2025/2026</small></p>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ============================================================
+// LOADER
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 1200);
+});
+
+// ============================================================
+// PARTICLES CANVAS
+// ============================================================
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const COUNT = 50;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < COUNT; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 0.5,
+      dx: (Math.random() - 0.5) * 0.4,
+      dy: (Math.random() - 0.5) * 0.4,
+      o: Math.random() * 0.5 + 0.1
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(70,236,19,${p.o})`;
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ============================================================
+// INTERSECTION OBSERVER — STATS + TECH CARDS
+// ============================================================
+const observerOptions = { threshold: 0.2 };
+
+// Stats counter
+const statObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const cards = entry.target.querySelectorAll('.stat-card');
+      cards.forEach((card, i) => {
+        const delay = parseInt(card.dataset.delay) || 0;
+        const target = parseInt(card.dataset.target);
+        setTimeout(() => {
+          card.classList.add('visible');
+          animateCounter(card.querySelector('.stat-number'), target);
+        }, delay);
+      });
+      statObserver.unobserve(entry.target);
+    }
+  });
+}, observerOptions);
+
+const statsGrid = document.querySelector('.stats-grid');
+if (statsGrid) statObserver.observe(statsGrid);
+
+function animateCounter(el, target) {
+  let current = 0;
+  const step = target / 40;
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = Math.round(current);
+  }, 30);
+}
+
+// Tech cards
+const techObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const cards = entry.target.querySelectorAll('.tech-card');
+      cards.forEach((card, i) => {
+        setTimeout(() => card.classList.add('visible'), i * 100);
+      });
+      techObserver.unobserve(entry.target);
+    }
+  });
+}, observerOptions);
+
+const techGrid = document.querySelector('.tech-grid');
+if (techGrid) techObserver.observe(techGrid);
+
+// ============================================================
+// TOOLTIP SYSTEM
+// ============================================================
+const tooltip = document.getElementById('tooltip');
+const tooltipTitle = document.getElementById('tooltip-title');
+const tooltipDesc = document.getElementById('tooltip-desc');
+const tooltipDescAr = document.getElementById('tooltip-desc-ar');
+
+function showTooltip(title, desc, e) {
+  tooltipTitle.textContent = title;
+  tooltipDesc.textContent = desc;
+  tooltip.classList.add('show');
+  moveTooltip(e);
+}
+
+function moveTooltip(e) {
+  const x = e.clientX + 16;
+  const y = e.clientY - 20;
+  const tw = tooltip.offsetWidth;
+  const th = tooltip.offsetHeight;
+  tooltip.style.left = (x + tw > window.innerWidth ? x - tw - 32 : x) + 'px';
+  tooltip.style.top = (y + th > window.innerHeight ? y - th : y) + 'px';
+}
+
+function hideTooltip() { tooltip.classList.remove('show'); }
+
+document.addEventListener('mousemove', e => {
+  if (tooltip.classList.contains('show')) moveTooltip(e);
+});
+
+// ============================================================
+// USE CASE DATA
+// ============================================================
+const ucData = {
+  uc1: {
+    icon: '<i class="fa-solid fa-wallet"></i>',
+    title: 'Manage Assets',
+    tag: 'Use Case 1',
+    desc: '<ul><li>Add, edit, or delete financial wallets (Cash, Bank, Crypto)</li><li>Track balance across multiple wallet types</li><li>View asset distribution dashboard</li><li>Supports multi-currency (EGP, USD, BTC)</li></ul>',
+    tooltipDesc: 'Manage all your wallets — Cash, Bank, and Crypto.'
+  },
+  uc2: {
+    icon: '<i class="fa-solid fa-receipt"></i>',
+    title: 'Track Expenses',
+    tag: 'Use Case 2',
+    desc: '<ul><li>Add daily expenses with custom categories</li><li>Track monthly recurring commitments</li><li>View full transaction history with filters</li><li>Visualize income vs. expense charts</li></ul>',
+    tooltipDesc: 'Log and categorize daily expenses and monthly commitments.'
+  },
+  uc3: {
+    icon: '<i class="fa-solid fa-handshake"></i>',
+    title: 'Manage Debts',
+    tag: 'Use Case 3',
+    desc: '<ul><li>Record money owed TO you — receivables</li><li>Record money YOU owe — payables</li><li>View detailed statement per person</li><li>Track installment payments</li></ul>',
+    tooltipDesc: 'Track debts in both directions — who owes you and who you owe.'
+  },
+  uc4: {
+    icon: '<i class="fa-solid fa-robot"></i>',
+    title: 'AI Consultation',
+    tag: 'Use Case 4 — AI Powered',
+    desc: '<ul><li>Send complete financial summary to Naseh AI</li><li>Receive personalized advice based on your actual data</li><li>Interactive chat interface with Gemini</li><li>Advice covers savings, spending, and debt management</li></ul>',
+    tooltipDesc: 'Chat with Naseh AI — your personal financial advisor powered by Gemini.'
+  },
+  uc5: {
+    icon: '<i class="fa-solid fa-file-export"></i>',
+    title: 'Export Reports',
+    tag: 'Use Case 5',
+    desc: '<ul><li>Export transaction history to Excel (.xlsx)</li><li>Generate PDF financial summaries</li><li>Share reports via email or messaging apps</li></ul>',
+    tooltipDesc: 'Export your financial data to Excel or PDF for review.'
+  },
+  uc6: {
+    icon: '<i class="fa-solid fa-lock"></i>',
+    title: 'Privacy Mode',
+    tag: 'Use Case 6',
+    desc: '<ul><li>Toggle privacy mode with one tap</li><li>All monetary values masked with ••••</li><li>PIN protection for sensitive screens</li><li>Ideal for use in public places</li></ul>',
+    tooltipDesc: 'Hide financial amounts in public with one tap.'
+  },
+  uc7: {
+    icon: '<i class="fa-solid fa-user-shield"></i>',
+    title: 'Admin Panel',
+    tag: 'Admin Only',
+    desc: '<ul><li>Admin-only access panel</li><li>View and manage all user accounts</li><li>Monitor system usage</li><li>Protected by role-based access control</li></ul>',
+    tooltipDesc: 'Admin-only panel for managing user accounts.'
+  }
+};
+
+const actorData = {
+  user: { title: 'User', desc: 'Primary actor — manages finances, tracks expenses, consults AI.' },
+  admin: { title: 'Admin', desc: 'System administrator with access to user management panel.' },
+  naseh: { title: 'Gemini AI', desc: 'AI advisory system — provides personalized financial advice.' },
+  firebase: { title: 'Firebase', desc: 'Cloud backend — stores and streams all financial data in real-time.' }
+};
+
+function ucHover(id, e) {
+  const d = ucData[id];
+  if (d) showTooltip(d.title, d.tooltipDesc, e);
+}
+function ucLeave() { hideTooltip(); }
+
+function actorHover(id, e) {
+  const d = actorData[id];
+  if (d) showTooltip(d.title, d.desc, e);
+}
+function actorLeave() { hideTooltip(); }
+
+function ucClick(id) {
+  const d = ucData[id];
+  if (!d) return;
+  document.getElementById('modal-icon').innerHTML = d.icon;
+  document.getElementById('modal-tag').textContent = d.tag;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-body').innerHTML = d.desc;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+// ============================================================
+// DFD PROCESS DATA
+// ============================================================
+const processData = {
+  '1.0': {
+    icon: '<i class="fa-solid fa-user-lock"></i>', title: 'Authentication',
+    tag: 'Process 1.0',
+    desc: '<ul><li>Handles user login and session management</li><li>Stores preferences and settings in D4</li><li>Role-based access: User vs Admin</li><li>Firebase Authentication integration</li></ul>'
+  },
+  '2.0': {
+    icon: '<i class="fa-solid fa-briefcase"></i>', title: 'Asset Management',
+    tag: 'Process 2.0',
+    desc: '<ul><li>CRUD operations on wallets (Cash, Bank, Crypto)</li><li>Syncs wallet data with D1 store</li><li>Calculates total balance across all wallets</li><li>Handles currency conversion via live rates</li></ul>'
+  },
+  '3.0': {
+    icon: '<i class="fa-solid fa-pen-to-square"></i>', title: 'Expense Tracking',
+    tag: 'Process 3.0',
+    desc: '<ul><li>Records daily expenses with categories</li><li>Manages monthly recurring commitments</li><li>Writes transactions to D2 store</li><li>Calculates monthly spending summaries</li></ul>'
+  },
+  '4.0': {
+    icon: '<i class="fa-solid fa-file-invoice-dollar"></i>', title: 'Debt Management',
+    tag: 'Process 4.0',
+    desc: '<ul><li>Records "Owed TO me" (receivables) per person</li><li>Records "I Owe" (payables) per person</li><li>Stores all debt records in D3</li><li>Generates per-person financial statements</li></ul>'
+  },
+  '5.0': {
+    icon: '<i class="fa-solid fa-microchip"></i>', title: 'AI Advisory Engine',
+    tag: 'Process 5.0 — AI Core',
+    desc: '<ul><li>Aggregates data from D1, D2, D3 stores</li><li>Builds a comprehensive financial context</li><li>Sends structured prompt to Gemini API</li><li>Returns personalized advice to the user</li><li>Maintains conversational chat history</li></ul>'
+  },
+  '6.0': {
+    icon: '<i class="fa-solid fa-file-export"></i>', title: 'Reporting Engine',
+    tag: 'Process 6.0',
+    desc: '<ul><li>Reads transaction history from D2</li><li>Generates Excel (.xlsx) financial reports</li><li>Creates formatted PDF summaries</li><li>Allows sharing via device share sheet</li></ul>'
+  },
+  '7.0': {
+    icon: '<i class="fa-solid fa-money-bill-transfer"></i>', title: 'Exchange Rate Fetcher',
+    tag: 'Process 7.0',
+    desc: '<ul><li>Requests live rates from Currency APIs</li><li>Fetches USD, BTC, and EGP rates</li><li>Updates asset values in D1 store</li><li>Refreshes rates on dashboard load</li></ul>'
+  }
+};
+
+const storeData = {
+  'D1': { icon: '<i class="fa-solid fa-database"></i>', title: 'D1 — Wallets & Assets', tag: 'Data Store', desc: '<ul><li>Stores all wallet records (Cash, Bank, Crypto)</li><li>Updated by process 2.0 and 7.0</li><li>Read by process 5.0 for AI context</li></ul>' },
+  'D2': { icon: '<i class="fa-solid fa-database"></i>', title: 'D2 — Transactions', tag: 'Data Store', desc: '<ul><li>All income and expense transactions</li><li>Written by process 3.0</li><li>Read by processes 5.0 and 6.0</li></ul>' },
+  'D3': { icon: '<i class="fa-solid fa-database"></i>', title: 'D3 — Debt Records', tag: 'Data Store', desc: '<ul><li>All debt records (receivables & payables)</li><li>Written by process 4.0</li><li>Read by process 5.0 for AI analysis</li></ul>' },
+  'D4': { icon: '<i class="fa-solid fa-database"></i>', title: 'D4 — User Preferences', tag: 'Data Store', desc: '<ul><li>User settings, language preference</li><li>Privacy mode state</li><li>Written by process 1.0</li></ul>' }
+};
+
+function processClick(id) {
+  const d = processData[id];
+  if (!d) return;
+  document.getElementById('modal-icon').innerHTML = d.icon;
+  document.getElementById('modal-tag').textContent = d.tag;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-body').innerHTML = d.desc;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function storeClick(id) {
+  const d = storeData[id];
+  if (!d) return;
+  document.getElementById('modal-icon').innerHTML = d.icon;
+  document.getElementById('modal-tag').textContent = d.tag;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-body').innerHTML = d.desc;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+}
+
+// ============================================================
+// PRINT STYLES (injected)
+// ============================================================
+const printStyle = document.createElement('style');
+printStyle.textContent = `
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  :root { --primary: #2d7a00; --bg: #fff; --surface: #f5f5f5; --text: #000; --subtext: #444; --border: #ccc; }
+  nav, #loader, #tooltip, #modal-overlay, .hero-scroll, .scroll-hint { display: none !important; }
+  .hero-logo, .nav-badge { border-color: #2d7a00; color: #2d7a00; }
+  section { page-break-inside: avoid; }
+  .diagram-card { border: 1px solid #ccc; }
+}`;
+document.head.appendChild(printStyle);
+</script>
+</body>
+</html>
+HTMLEOF

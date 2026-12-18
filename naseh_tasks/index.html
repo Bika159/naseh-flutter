@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naseh Tasks | مهام ناصح</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Overlay for mobile sidebar -->
+        <div class="sidebar-overlay" id="overlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <span class="logo-text">Naseh Tasks</span>
+            </div>
+
+            <nav class="nav-section">
+                <h3 class="section-title">القوائم</h3>
+                <ul class="nav-list">
+                    <li class="nav-item active" data-filter="all">
+                        <i class="fas fa-tasks"></i>
+                        <span>مهامي</span>
+                    </li>
+                    <li class="nav-item" data-filter="work">
+                        <i class="fas fa-briefcase"></i>
+                        <span>مهام العمل</span>
+                    </li>
+                    <li class="nav-item" data-filter="personal">
+                        <i class="fas fa-user"></i>
+                        <span>شخصي</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav class="nav-section">
+                <h3 class="section-title">الحالة</h3>
+                <ul class="nav-list">
+                    <li class="nav-item" data-filter="completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>المكتملة</span>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: 20px;">
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>الإعدادات</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo-text">مهام ناصح</div>
+            </div>
+
+            <!-- Header -->
+            <header class="header">
+                <div class="title-group">
+                    <h1 id="current-list-title">مهامي</h1>
+                    <p id="task-count">لديك 3 مهام متبقية</p>
+                </div>
+                <div class="header-actions">
+                    <button class="nav-item" style="background: transparent; border: none; font-size: 20px;">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Add Task -->
+            <div class="add-task-container">
+                <div class="task-input-wrapper">
+                    <input type="text" class="task-input" id="taskInput" placeholder="أضف مهمة جديدة..." autocomplete="off">
+                    <button class="btn-add" id="addTaskBtn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task List -->
+            <div class="task-list" id="taskList">
+                <!-- Tasks will be injected here by JS -->
+            </div>
+
+            <!-- Empty State Template -->
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>لا يوجد مهام حالياً</h3>
+                <p>ابدأ بإضافة مهامك اليومية لتنظم وقتك بشكل أفضل</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

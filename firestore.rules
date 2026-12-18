@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// Naseh security rules.
+// - Every user can only read and write their own data, and only after confirming their email.
+// - The admin (kAdminEmail in lib/services/auth_service.dart) can read and manage everything.
+// - Anything not listed here (e.g. telegram_pending) is closed to the app. The Telegram bot uses a
+//   service account, which Firestore rules do not apply to.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+    function myEmail() {
+      return request.auth.token.email;
+    }
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+    function isAdmin() {
+      return verified() && myEmail() == 'ahmmedbika@gmail.com';
+    }
+
+    // ── Profiles ───────────────────────────────────────────────────────────────
+    match /users/{userDoc} {
+      function isMine() {
+        return userDoc.lower() == myEmail().lower()
+          || (resource != null && resource.data.email is string && resource.data.email.lower() == myEmail().lower());
+      }
+      function roleUnchanged() {
+        return request.resource.data.get('role', 'user') == resource.data.get('role', 'user');
+      }
+
+      allow get: if isAdmin() || (verified() && isMine());
+      allow list: if isAdmin() || (verified() && resource.data.email == myEmail());
+      // A brand-new profile may be created right after sign-up (before the email is confirmed),
+      // but never with an elevated role, and never over an existing profile (that would be an update).
+      allow create: if isAdmin()
+        || (signedIn()
+            && userDoc == myEmail()
+            && request.resource.data.email == myEmail()
+            && request.resource.data.get('role', 'user') == 'user');
+      allow update: if isAdmin() || (verified() && isMine() && roleUnchanged());
+      allow delete: if isAdmin();
+    }
+
+    // ── Telegram bot linking ───────────────────────────────────────────────────
+    // The app writes a one-time code; the bot (service account) reads it and creates the link.
+    match /telegram_link_codes/{code} {
+      allow create: if verified()
+        && code.size() == 8
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email == myEmail()
+        && request.resource.data.createdAt == request.time;
+    }
+    // One doc per Telegram account; a user can see and remove only the links to their own email.
+    match /telegram_links/{telegramId} {
+      allow read, delete: if isAdmin() || (verified() && resource.data.email == myEmail());
+    }
+
+    // ── Auto-capture (bank / wallet messages forwarded by the phone) ──────────
+    // The app creates the user's private link; the bot (service account) reads it.
+    match /capture_tokens/{token} {
+      allow create: if verified()
+        && token.size() == 32
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email == myEmail()
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin() || (verified() && resource.data.email == myEmail());
+    }
+    // Written only by the bot; readable and removable by their owner and the admin.
+    match /auto_txns/{id} {
+      allow read, delete: if isAdmin() || (verified() && resource.data.uid == myEmail());
+    }
+    match /merchant_rules/{id} {
+      allow read, delete: if isAdmin() || (verified() && resource.data.uid == myEmail());
+    }
+
+    // ── Per-user financial data ───────────────────────────────────────────────
+    match /{collection}/{docId} {
+      function isUserData() {
+        return collection in ['wallets', 'debts', 'transactions', 'expenses', 'obligations', 'growth_goals', 'time_tasks', 'contacts', 'appointments'];
+      }
+      function ownsExisting() {
+        return verified() && resource.data.userId == myEmail();
+      }
+      function ownsIncoming() {
+        return verified() && request.resource.data.userId == myEmail();
+      }
+
+      allow read: if isUserData() && (isAdmin() || ownsExisting());
+      allow create: if isUserData() && (isAdmin() || ownsIncoming());
+      allow update: if isUserData() && (isAdmin() || (ownsExisting() && ownsIncoming()));
+      allow delete: if isUserData() && (isAdmin() || ownsExisting());
+    }
+  }
+}
