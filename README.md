@@ -34,6 +34,8 @@ For this course we added a **live Exchange Rates feature**. It covers the course
 
 ## Download
 
+**Live web version:** https://budget-ai-bfdaa.web.app (Firebase Hosting; the route guard opens `/login` first).
+
 | APK | What it is |
 |---|---|
 | **[Naseh-demo.apk](../../releases/latest)** | Opens straight into the app with sample data and no login. **Use this one to try the app.** |
